@@ -74,6 +74,7 @@ project/
 ├── app/
 │   ├── main.py              # API and HTML interface
 │   └── analytics.py         # Analytics calculations
+|   └── cleaning.py          # Loads, validates & cleans data
 ├── data/
 │   ├── raw/                 # Original CSV files
 │   └── cleaned/
