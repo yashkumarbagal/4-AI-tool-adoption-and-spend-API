@@ -1,33 +1,45 @@
-# Data sourcing, cleaning, metric rules, and tests
+# Data Sources and Cleaning
 
-## Sources
+## 1. Data Sources
 
-The only sources are the five supplied CSV exports: `people.csv`, `org_units.csv`, `seats.csv`, `price_list.csv`, and `activity_events.csv`. The app uses no external data or network calls at request time. `data/raw/` keeps the original exports; `clean_data.py` writes normalized copies to `data/cleaned/` and a row-count report.
+The project uses **five CSV files** provided with the assignment. They contain organization details, employee information, AI tool licences, pricing, and usage events.
 
-## Data-quality decisions
+Raw files are stored in `data/raw/` and processed using **Python and Pandas**.
 
-- Strip leading/trailing whitespace in text columns and treat empty text as missing.
-- Remove exact duplicate rows in cleaned output. Exact duplicate activity exports must not inflate usage counts.
-- Parse grant/revocation dates and event timestamps; rows with invalid dates cannot be reliably assigned to a reporting window and are ignored by metric calculation.
-- Preserve blank `revoked_on`: it means the seat has not been revoked.
-- Preserve blank prices as unknown, never as zero. Tool E has a missing standard-tier monthly price in the supplied data.
-- Normalize user, org, tool and tier identifiers for matching.
-- Use only user IDs present in `people.csv`; activity from unknown users does not count.
-- An organisation filter includes the selected unit and all nested descendant units.
+## 2. Data Cleaning Process
 
-## Metric implementation (Appendix P)
+Each file follows three stages:
 
-- Both date boundaries are inclusive.
-- Seat holding interval is `[granted_on, revoked_on)`: `revoked_on` is the first day without the seat.
-- Licensed users are unique people who held at least one seat for at least one day in the window.
-- A usage event qualifies only if its user held a seat for that tool on the event's date and the event date is in the requested window.
-- Active users are unique people with at least one qualifying event; multiple events do not increase the user count.
-- Daily seat cost is monthly price divided by 30, multiplied by the number of held days in the requested window.
-- Idle spend is the cost of a held seat when its user/tool pair had no qualifying usage in the window.
-- Missing-price tools are excluded from total spend. Per-tool money metrics are `null` when the tool has no known price.
-- Engagement is rounded to one decimal place; monetary amounts and cost per active user are rounded to two decimal places.
-- Summary counts unique users across tools; tool-level counts are unique users for that tool.
+- **Raw Data:** Original files provided with the assignment.
+- **Cleaned Data:** Valid records stored in `data/cleaned/`.
+- **Rejected Data:** Invalid records stored in `data/cleaned/rejected/` for inspection and auditing.
 
-## Test design
+### Cleaning Summary
 
-`tests/` checks the health response, same-process HTML page, endpoint response shapes, A-to-E order, invalid dates, reversed date ranges, unknown org IDs, the Appendix P worked example, and an event on the first day after revocation. Tests use local data or in-memory fixtures and do not call the network. Run with `python -m pytest -q`.
+| File | Cleaning Performed | Rejection Rules |
+|---|---|---|
+| `org_units.csv` | Standardized IDs and levels, trimmed spaces, removed exact duplicates. | Missing required fields, duplicate IDs, invalid parent references, self-parent relationships. |
+| `people.csv` | Standardized user and organization IDs, formatted roles and locations. | Missing required fields, duplicate user IDs, invalid organization references. |
+| `price_list.csv` | Standardized tool names and tiers, converted prices to numeric values. | Missing tool/tier, duplicate tool-tier combinations, negative prices. |
+| `seats.csv` | Standardized IDs, validated licence dates and tool-tier combinations. | Invalid users, unknown tool tiers, missing grant dates, invalid dates. |
+| `activity_events.csv` | Standardized IDs and event types, validated timestamps, removed exact duplicates. | Missing required fields, invalid timestamps, unknown users or tools. |
+
+## 3. Important Data Quality Rules
+
+- **Active licences:** A blank `revoked_on` means the seat is still held.
+- **Unknown prices:** Missing prices remain blank; they are **not replaced with zero**.
+- **Duplicate records:** Exact duplicates are removed where applicable.
+- **Data integrity:** Invalid references and date inconsistencies are rejected.
+- **Auditability:** Rejected records are saved separately instead of being silently discarded.
+
+## 4. Output Files
+
+- `data/cleaned/` — **Cleaned versions of all five CSV files** and `cleaning_report.csv`.
+- `data/cleaned/rejected/` — Invalid records separated by source file.
+- `cleaning_report.csv` — Reports **raw rows, cleaned rows, rejected rows, remaining duplicates, and missing cells**.
+
+## 5. Test Design
+
+Tests should validate **missing values, duplicate IDs, invalid references, date rules, blank revocation dates, unknown prices, and rejection counts**.
+
+All tests must run **locally without network access**.
