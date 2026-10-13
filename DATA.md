@@ -20,8 +20,9 @@ flowchart TD
     B --> C["🔍 Validate and Standardise"]
     C --> D["✅ data/cleaned/"]
     C --> E["⚠️ data/cleaned/rejected/"]
-    D --> F["📄 cleaning_report.csv"]
-    D --> G["📊 FastAPI Analytics"]
+    B --> F["📄 cleaning_report.csv"]
+    G["📂 data/raw/"] --> H["🐍 app/cleaning.py"]
+    H --> I["📊 FastAPI Analytics"]
 ```
 
 ## 🧹 3. Cleaning Rules
@@ -92,7 +93,17 @@ The cleaning script generates `cleaning_report.csv` automatically after processi
 
 The report helps identify data-quality issues and verify the cleaning pipeline.
 
-## 🧪 6. Test Design
+
+## 🔮 6. Future Scope
+
+- Add tests for revoked and re-granted licence periods.
+- Verify spending calculations and currency rounding.
+- Add end-to-end tests using replacement CSV files.
+- Improve data-quality reporting.
+- Consider monthly trends, idle-licence alerts, authentication, and database storage if required.
+
+  
+## 🧪 7. Test Design
 
 Tests should cover:
 
@@ -102,6 +113,7 @@ Tests should cover:
 - 💰 Missing prices and spending calculations.
 - 🔍 Duplicate records and invalid references.
 - 🔌 API responses and error handling.
+
 
 Run tests locally:
 
