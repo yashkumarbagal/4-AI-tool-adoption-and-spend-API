@@ -88,7 +88,7 @@ project/
 └── AI.md
 ```
 
-*Note: Ensure the paths and filenames above match your actual repository.*
+
 
 ## ⚡ Installation & Execution
 
