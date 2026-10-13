@@ -4,7 +4,7 @@
 
 The service follows this flow: raw CSV exports → Pandas cleaning → cleaned data → FastAPI metrics → HTML interface. Pytest checks API behaviour and metric calculations offline.
 
-![AI Tool Adoption and Spend API architecture](docs/architecture.png)
+![AI Tool Adoption and Spend API architecture](data/architecture.png)
 
 **Main components:**
 - **Data input:** Five supplied CSV files in `data/raw/`.
