@@ -79,10 +79,10 @@ project/
 │   └── cleaned/
 │       └── rejected/        # Rejected records
 ├── images/                  # Project screenshots and diagrams
-│   ├── architecture.png     # System architecture
-│   ├── web-interface.png    # HTML interface
-│   ├── tool-details.png     # Tool analytics response
-│   └── data-cleaning-output.png  # Data cleaning output
+│   ├── architecture.png    
+│   ├── web-interface.png   
+│   ├── tool-details.png     
+│   └── data-cleaning-output.png  
 ├── tests/                   # Automated tests and fixtures
 ├── clean_data.py            # Data cleaning pipeline
 ├── run.py                   # One-command launcher
