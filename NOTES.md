@@ -4,14 +4,14 @@
 
 Built a **local-only FastAPI service** to analyse AI tool adoption, licence utilisation, and spending at Helix Labs using the five CSV files supplied with the assignment.
 
-## ⚙️ Key Decisions
+## 🧠 Key Decisions
 
-- 🧹 **Data cleaning:** Used Python and Pandas to standardise values and validate records.
-- 🔍 **Data quality:** Saved cleaned files, rejected records, and a cleaning report separately.
-- 💰 **Missing prices:** Kept unknown prices missing instead of treating them as zero.
-- 👥 **Licence status:** Treated a blank `revoked_on` as a licence that is still held.
-- ⚡ **API design:** Implemented summary and tool-level endpoints with date-range and optional organisation filtering.
-- 🌐 **User interface:** Built a simple HTML interface served by FastAPI.
+- ⚙️ **Rule-based analytics:** Used Python and Pandas to calculate the required metrics without an unnecessary ML model.
+- 🧹 **Data cleaning:** `app/cleaning.py` cleans data in memory, while `clean_data.py` generates cleaned files and a quality report.
+- 💰 **Missing prices:** Missing prices are not automatically replaced with zero.
+- 📅 **Date handling:** Blank `revoked_on` dates remain missing.
+- 🔍 **Data validation:** Standardises identifiers, validates dates and references, and removes duplicates where implemented.
+- 🌐 **Offline service:** Uses local CSV files without external API calls.
 - 🧪 **Testing:** Used Pytest to verify API behaviour and analytical logic.
 
 ## 🏗️ System Architecture
@@ -64,15 +64,18 @@ These features were excluded to keep the implementation focused on the assignmen
 - Missing prices can limit spending analysis.
 - Current analytics use defined business rules rather than a trained ML model.
 - The service is designed for local evaluation rather than production-scale deployment.
+-  Duplicate rows removed during cleaning are not necessarily counted as rejected records.
 
 ## 🔮 Future Scope
 
-- 📊 **Interactive dashboards** for adoption and spending trends.
-- 🤖 **Usage forecasting** using historical activity data.
-- 🎯 **Licence optimisation** to identify underused licences and potential savings.
-- 🚨 **Automated alerts** for idle licences and unusual spending.
-- 🔐 **Authentication** and role-based access.
-- ☁️ **Database integration** and cloud deployment.
+- 🧪 **Improved testing:** Add tests for revoked and re-granted licence periods and replacement CSV files.
+- 💰 **Accurate spending:** Verify spending calculations and currency rounding.
+- 📊 **Interactive dashboards:** Visualise adoption and spending trends.
+- 🤖 **Usage forecasting:** Predict future AI-tool usage using historical activity data.
+- 🎯 **Licence optimisation:** Identify underused licences and potential cost savings.
+- 🚨 **Automated alerts:** Detect idle licences and unusual spending.
+- 🔐 **Authentication:** Add secure access and role-based permissions.
+- ☁️ **Scalability:** Integrate a database and support cloud deployment.
 
 ## ✅ Next Steps
 
