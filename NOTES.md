@@ -1,32 +1,82 @@
-# Implementation notes
+# 📝 Project Notes
 
-## Architecture
+## 🎯 Project Overview
 
-The service follows this flow: raw CSV exports → Pandas cleaning → cleaned data → FastAPI metrics → HTML interface. Pytest checks API behaviour and metric calculations offline.
+Built a **local-only FastAPI service** to analyse AI tool adoption, licence utilisation, and spending at Helix Labs using the five CSV files supplied with the assignment.
 
-![AI Tool Adoption and Spend API architecture](/data/architecture.png)
+## ⚙️ Key Decisions
+
+- 🧹 **Data cleaning:** Used Python and Pandas to standardise values and validate records.
+- 🔍 **Data quality:** Saved cleaned files, rejected records, and a cleaning report separately.
+- 💰 **Missing prices:** Kept unknown prices missing instead of treating them as zero.
+- 👥 **Licence status:** Treated a blank `revoked_on` as a licence that is still held.
+- ⚡ **API design:** Implemented summary and tool-level endpoints with date-range and optional organisation filtering.
+- 🌐 **User interface:** Built a simple HTML interface served by FastAPI.
+- 🧪 **Testing:** Used Pytest to verify API behaviour and analytical logic.
+
+## 🏗️ System Architecture
+
+The architecture shows the complete workflow, from raw CSV files through data cleaning and API processing to the browser interface and automated testing.
+
+![AI Tool Adoption and Spend API Architecture](images/architecture.png)
 
 **Main components:**
-- **Data input:** Five supplied CSV files in `data/raw/`.
-- **Cleaning:** `clean_data.py` standardizes and validates the data.
-- **Analytics/API:** `app/analytics.py` calculates metrics; `app/main.py` serves the FastAPI endpoints and HTML page using `HTMLResponse`.
-- **Testing:** `tests/` contains local tests.
 
-## Decisions
+1. 📂 Raw CSV data
+2. 🧹 Pandas data-cleaning pipeline
+3. 📊 Cleaned data, rejected records, and quality report
+4. ⚡ FastAPI service and endpoints
+5. 🌐 HTML interface
+6. 🧪 Offline testing with Pytest
 
-- FastAPI serves the API and the single-page HTML form from the same process on port 8000.
-- Pandas loads and normalizes the CSV data; calculations are deterministic Python rules, not a trained ML model.
-- No LLM, external API, database, GPU, or network access is needed at request time.
-- A cross-platform `run.py` creates a local virtual environment, installs dependencies, cleans the supplied files, and starts the service.
-- The Appendix P worked example is included as an expected-value test.
+## 🖥️ Implementation Evidence
 
-## Scope and trade-offs
+### 1. Web Interface
 
-- No authentication or deployment container was added because these are outside the requested local evaluation scope.
-- Missing prices are not guessed. Tool E's per-tool money metrics are returned as `null`, and unpriced tools do not contribute to summary spend.
-- The cleaning step preserves the source files and removes exact duplicate rows in the cleaned copies. More extensive schema validation and rejected-row reporting could be added later.
+Users can select a date range, optionally enter an organisation ID, and retrieve adoption and spending results.
 
-## Next steps
+![AI Tool Adoption and Spend Web Interface](images/web-interface.png)
 
-- Add more tests for multi-level org filtering, overlapping/reissued seats, and mixed priced/unpriced tiers if these occur in future source exports.
-- Review any additional evaluator edge cases while keeping the Appendix P definitions unchanged.
+### 2. Tool-Level Analytics
+
+The tool-details endpoint returns licensed users, active users, engagement percentage, spending, idle spend, and cost per active user.
+
+![Tool-Level Analytics Response](images/tool-details.png)
+
+### 3. Data Cleaning Output
+
+The cleaning pipeline generates cleaned CSV files, rejected records, and a quality report.
+
+![Data Cleaning Terminal Output](images/data-cleaning-output.png)
+
+## ✂️ What Was Left Out
+
+- Authentication and role-based access control.
+- Database integration and cloud deployment.
+- Advanced dashboards and downloadable reports.
+- Machine learning and predictive analytics.
+
+These features were excluded to keep the implementation focused on the assignment requirements.
+
+## ⚠️ Known Limitations
+
+- Results depend on the quality and completeness of the supplied CSV files.
+- Missing prices can limit spending analysis.
+- Current analytics use defined business rules rather than a trained ML model.
+- The service is designed for local evaluation rather than production-scale deployment.
+
+## 🔮 Future Scope
+
+- 📊 **Interactive dashboards** for adoption and spending trends.
+- 🤖 **Usage forecasting** using historical activity data.
+- 🎯 **Licence optimisation** to identify underused licences and potential savings.
+- 🚨 **Automated alerts** for idle licences and unusual spending.
+- 🔐 **Authentication** and role-based access.
+- ☁️ **Database integration** and cloud deployment.
+
+## ✅ Next Steps
+
+- Strengthen automated test coverage.
+- Reconcile data-cleaning counts and rejected records.
+- Improve reporting and visualisation.
+- Evaluate predictive analytics as a future enhancement.
