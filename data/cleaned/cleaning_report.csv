@@ -1,0 +1,6 @@
+file,raw_rows,cleaned_rows,exact_duplicates_removed,missing_cells_after_cleaning
+people.csv,400,400,0,0
+org_units.csv,37,37,0,1
+seats.csv,680,680,0,605
+price_list.csv,7,7,0,1
+activity_events.csv,39971,39721,250,0
