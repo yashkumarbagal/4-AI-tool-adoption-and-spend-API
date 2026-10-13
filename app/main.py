@@ -1,11 +1,26 @@
+from contextlib import asynccontextmanager
 from datetime import date
-from pathlib import Path
+import logging
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.responses import HTMLResponse
-from fastapi.staticfiles import StaticFiles
-from .analytics import calculate, DataProblem
+from .analytics import calculate, load_data, DataProblem
 
-app = FastAPI(title="AI Tool Adoption and Spend API", version="1.0.0")
+log = logging.getLogger("uvicorn.error")
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    # Clean and cache -> before server reports ready -> /health
+    # answers once -> requests fast. failure logged, not fatal
+    # first request retries & reports problem
+    try:
+        load_data()
+    except Exception as exc:  # noqa: BLE001
+        log.error("Data load failed at start-up: %s", exc)
+    yield
+
+
+app = FastAPI(title="AI Tool Adoption and Spend API", version="1.0.0", lifespan=lifespan)
 
 @app.get("/health")
 def health():
