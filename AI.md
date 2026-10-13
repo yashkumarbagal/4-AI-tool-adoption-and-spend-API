@@ -10,8 +10,15 @@
 - 🧪 Assisted with test-case review and identifying edge cases.
 - ✅ Checked implementation against assignment requirements.
 
+### 🛠️ 3. GitHub Copilot
+- 💻 Assisted with code updates and modifications in GitHub.
+- 📝 Generated code comments and descriptions to improve code readability and explain functionality.
+- 🔎 Helped document updated code during development.
+
+  
 ### 🛠️ Verification
 - 🧪 Ran tests locally using `pytest`.
 - 🔎 Reviewed AI suggestions against the actual implementation.
+- ✔️ Verified code changes and documentation before submission.
 
 **Note:** AI tools were used for assistance. 
