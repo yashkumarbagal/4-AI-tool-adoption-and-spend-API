@@ -1,45 +1,116 @@
-# Data Sources and Cleaning
+# 📊 Data Sources & Cleaning
 
-## 1. Data Sources
+## 📁 1. Data Sources
 
-The project uses **five CSV files** provided with the assignment. They contain organization details, employee information, AI tool licences, pricing, and usage events.
+The project uses only the five CSV files supplied with the assignment. Data cleaning is performed using **Python and Pandas**.
 
-Raw files are stored in `data/raw/` and processed using **Python and Pandas**.
+| File | Purpose |
+|---|---|
+| `people.csv` | User and employee information |
+| `org_units.csv` | Organisation hierarchy |
+| `seats.csv` | Licence assignments and revocation dates |
+| `price_list.csv` | Monthly licence prices |
+| `activity_events.csv` | AI tool usage events |
 
-## 2. Data Cleaning Process
+## 🔄 2. Data Cleaning Workflow
 
-Each file follows three stages:
+```mermaid
+flowchart TD
+    A["📂 data/raw/"] --> B["🐍 clean_data.py"]
+    B --> C["🔍 Validate and Standardise"]
+    C --> D["✅ data/cleaned/"]
+    C --> E["⚠️ data/cleaned/rejected/"]
+    D --> F["📄 cleaning_report.csv"]
+    D --> G["📊 FastAPI Analytics"]
+```
 
-- **Raw Data:** Original files provided with the assignment.
-- **Cleaned Data:** Valid records stored in `data/cleaned/`.
-- **Rejected Data:** Invalid records stored in `data/cleaned/rejected/` for inspection and auditing.
+## 🧹 3. Cleaning Rules
 
-### Cleaning Summary
+| File | Cleaning Performed |
+|---|---|
+| `org_units.csv` | Standardises IDs and levels, trims whitespace, checks duplicate IDs and parent references. |
+| `people.csv` | Standardises user and organisation IDs, formats roles and locations, validates organisation references. |
+| `price_list.csv` | Standardises tool names and tiers, converts prices to numeric values, rejects duplicate tool-tier combinations and negative prices. |
+| `seats.csv` | Standardises identifiers, validates grant and revocation dates, checks users and tool-tier combinations. |
+| `activity_events.csv` | Standardises identifiers and event types, validates timestamps and references, removes exact duplicates. |
 
-| File | Cleaning Performed | Rejection Rules |
-|---|---|---|
-| `org_units.csv` | Standardized IDs and levels, trimmed spaces, removed exact duplicates. | Missing required fields, duplicate IDs, invalid parent references, self-parent relationships. |
-| `people.csv` | Standardized user and organization IDs, formatted roles and locations. | Missing required fields, duplicate user IDs, invalid organization references. |
-| `price_list.csv` | Standardized tool names and tiers, converted prices to numeric values. | Missing tool/tier, duplicate tool-tier combinations, negative prices. |
-| `seats.csv` | Standardized IDs, validated licence dates and tool-tier combinations. | Invalid users, unknown tool tiers, missing grant dates, invalid dates. |
-| `activity_events.csv` | Standardized IDs and event types, validated timestamps, removed exact duplicates. | Missing required fields, invalid timestamps, unknown users or tools. |
+### Important Data Rules
 
-## 3. Important Data Quality Rules
+- 👥 **Active licences:** A blank `revoked_on` means the licence has not been revoked.
+- 💰 **Missing prices:** Unknown prices remain missing; they are not replaced with zero.
+- 🔍 **Duplicates:** Exact duplicates are removed where implemented.
+- 📅 **Date validation:** Invalid grant dates, timestamps, and inconsistent revocation dates are rejected.
+- ⚠️ **Rejected records:** Invalid records are saved separately for inspection.
 
-- **Active licences:** A blank `revoked_on` means the seat is still held.
-- **Unknown prices:** Missing prices remain blank; they are **not replaced with zero**.
-- **Duplicate records:** Exact duplicates are removed where applicable.
-- **Data integrity:** Invalid references and date inconsistencies are rejected.
-- **Auditability:** Rejected records are saved separately instead of being silently discarded.
+## 📂 4. Where Is the Cleaned Data Stored?
 
-## 4. Output Files
+Your `clean_data.py` script creates these folders automatically:
 
-- `data/cleaned/` — **Cleaned versions of all five CSV files** and `cleaning_report.csv`.
-- `data/cleaned/rejected/` — Invalid records separated by source file.
-- `cleaning_report.csv` — Reports **raw rows, cleaned rows, rejected rows, remaining duplicates, and missing cells**.
+```text
+data/
+├── raw/
+│   ├── people.csv
+│   ├── org_units.csv
+│   ├── seats.csv
+│   ├── price_list.csv
+│   └── activity_events.csv
+│
+└── cleaned/
+    ├── people.csv
+    ├── org_units.csv
+    ├── seats.csv
+    ├── price_list.csv
+    ├── activity_events.csv
+    ├── cleaning_report.csv
+    │
+    └── rejected/
+        ├── people.csv
+        ├── org_units.csv
+        ├── seats.csv
+        ├── price_list.csv
+        └── activity_events.csv
+```
 
-## 5. Test Design
+**Output locations:**
 
-Tests should validate **missing values, duplicate IDs, invalid references, date rules, blank revocation dates, unknown prices, and rejection counts**.
+- ✅ `data/cleaned/` — cleaned versions of the five CSV files.
+- ⚠️ `data/cleaned/rejected/` — rejected records for each source file, when any exist.
+- 📄 `data/cleaned/cleaning_report.csv` — summary of raw rows, clean rows, rejected rows, remaining exact duplicates, and missing cells.
 
-All tests must run **locally without network access**.
+## 📈 5. Data Quality Report
+
+The cleaning script generates `cleaning_report.csv` automatically after processing all five files.
+
+| Column | Meaning |
+|---|---|
+| `file` | Source filename |
+| `raw_rows` | Number of original rows |
+| `clean_rows` | Number of rows in the cleaned file |
+| `rejected_rows` | Number of rows saved in the rejected file |
+| `remaining_exact_duplicates` | Exact duplicates remaining in cleaned data |
+| `missing_cells` | Total missing cells in cleaned data |
+
+The report helps identify data-quality issues and verify the cleaning pipeline.
+
+## 🧪 6. Test Design
+
+Tests should cover:
+
+- 📅 Valid and invalid dates.
+- 🏢 Organisation references and hierarchy.
+- 👥 Active and revoked licences.
+- 💰 Missing prices and spending calculations.
+- 🔍 Duplicate records and invalid references.
+- 🔌 API responses and error handling.
+
+Run tests locally:
+
+```bash
+python -m pytest -q
+```
+
+All tests are designed to run without network access.
+
+---
+
+**Goal:** Convert the supplied CSV exports into clean, validated, and auditable data for AI tool adoption and spending analytics.
