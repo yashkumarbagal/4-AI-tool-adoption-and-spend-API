@@ -1,29 +1,27 @@
 # AI Tool Adoption and Spend API
 
-A data-driven service for analyzing **AI tool adoption, licence usage, and spending** using organization, employee, licence, pricing, and activity data.
+A **local-only FastAPI service** that analyzes AI tool adoption, licence usage, and spending at Helix Labs using five supplied CSV exports. It provides a REST API and a single-page HTML interface.
 
-## 1. Project Overview
+## 1. Key Features
 
-This project processes five raw CSV files, validates and cleans the data, and provides an API for analyzing AI tool adoption and spending.
-
-**Key features:**
-- Data cleaning and validation using Python and Pandas.
-- Separate storage for cleaned and rejected records.
-- Licence and pricing data validation.
-- API endpoints that follow the assignment's API contract.
-- Automated tests that run without network access.
+- **Adoption analytics:** Measures licence usage and active users.
+- **Spend analytics:** Calculates total spend, idle spend, and cost per active user.
+- **Organization filtering:** Includes the selected organization and its descendants.
+- **Data validation:** Processes supplied CSV files and generates cleaned data.
+- **Offline testing:** Runs automated tests without network access.
 
 ## 2. Project Structure
 
 ```text
 project/
 ├── data/
-│   ├── raw/                  # Original CSV files
+│   ├── raw/                  # Original CSV exports
 │   └── cleaned/              # Cleaned data and quality report
-│       └── rejected/         # Invalid records
-├── tests/                    # Automated tests
-├── clean_data.py             # Data cleaning script
-├── main.py                   # API application
+│       └── rejected/         # Rejected records
+├── tests/                    # Automated tests and fixtures
+├── clean_data.py             # Data cleaning pipeline
+├── main.py                   # FastAPI application
+├── run.py                    # One-command launcher
 ├── requirements.txt          # Python dependencies
 ├── README.md
 ├── DATA.md
@@ -31,98 +29,71 @@ project/
 └── AI.md
 ```
 
-*Note: Update filenames in this structure if your actual repository uses different names.*
+*Note: File names should match the actual repository.*
 
 ## 3. Requirements
 
-- **Python 3.10 or later**
+- **Python 3.10 or newer**
 - pip
-- The five input CSV files in `data/raw/`
+- The five supplied CSV files in `data/raw/`
 
-## 4. Installation and Run
+The first run requires dependencies to be available through pip or a local package cache. After installation, the service makes **no external network or API calls at request time**.
 
-Run the following commands from the project root.
+## 4. Install and Run
 
-### Step 1: Create a virtual environment
-
-```bash
-python -m venv .venv
-```
-
-### Step 2: Activate the environment
-
-**Windows:**
-```bash
-.venv\Scripts\activate
-```
-
-**Linux / macOS:**
-```bash
-source .venv/bin/activate
-```
-
-### Step 3: Install dependencies
+From the repository root, execute:
 
 ```bash
-pip install -r requirements.txt
+python run.py
 ```
 
-### Step 4: Clean the input data
+The launcher is designed to:
 
-```bash
-python clean_data.py
-```
+1. Create a project-local `.venv`.
+2. Install the required dependencies.
+3. Clean the supplied CSV files.
+4. Start the service on **port 8000**.
 
-This generates the cleaned CSV files, rejected records, and `cleaning_report.csv`.
+**Keep the terminal open** while using the application.
 
-### Step 5: Start the API service
+### Access the application
 
-```bash
-uvicorn main:app --reload
-```
+- **Web interface:** http://127.0.0.1:8000/
+- **Interactive API documentation:** http://127.0.0.1:8000/docs
+- **Health check:** http://127.0.0.1:8000/health
 
-Once the service starts, open:
+## 5. API Endpoints
 
-- **API documentation:** `http://127.0.0.1:8000/docs`
-- **Base URL:** `http://127.0.0.1:8000`
-
-Use the interactive API documentation to explore and test the available endpoints.
-
-## 5. Run Tests
-
-Execute the test suite from the project root:
-
-```bash
-python -m pytest -v
-```
-
-**Important:** Tests should use local test data and must not require network access.
-
-## 6. Data Handling
-
-| Directory / File | Purpose |
+| Endpoint | Purpose |
 |---|---|
-| `data/raw/` | Original input data |
-| `data/cleaned/` | Validated and cleaned CSV files |
-| `data/cleaned/rejected/` | Records that failed validation |
-| `cleaning_report.csv` | Summary of raw, cleaned, and rejected records |
+| `GET /health` | Checks whether the service is running. |
+| `GET /api/summary?from=YYYY-MM-DD&to=YYYY-MM-DD&org=ORG05` | Returns overall adoption and spending metrics. |
+| `GET /api/tools?from=YYYY-MM-DD&to=YYYY-MM-DD&org=ORG05` | Returns metrics for tools A through E in the required order. |
 
-**Key rules:**
-- Blank `revoked_on` means the licence is still active.
-- Missing licence prices remain unknown, not zero.
-- Invalid records are isolated for inspection.
+**Query parameters:**
+- `from` and `to`: Required, inclusive date range.
+- `org`: Optional organization filter that includes all descendants.
 
-See [DATA.md](DATA.md) for detailed cleaning rules and test design.
+**Error handling:**
+- Invalid dates or reversed date ranges return **HTTP 422**.
+- Unknown organization IDs return **HTTP 404**.
+
+## 6. Run Tests Offline
+
+After the initial setup, stop the server with **Ctrl+C** and run:
+
+```bash
+python -m pytest -q
+```
+
+**Tests use FastAPI's in-process test client and local fixture data. They must run without network access.**
 
 ## 7. Additional Documentation
 
-- **[DATA.md](DATA.md):** Data sources, cleaning decisions, and test design.
-- **[NOTES.md](NOTES.md):** Decisions, limitations, and future improvements.
-- **[AI.md](AI.md):** AI tools used and their contributions.
+- **[DATA.md](DATA.md)** — Data sources, cleaning rules, quality findings, and test design.
+- **[NOTES.md](NOTES.md)** — Design decisions, trade-offs, limitations, and future improvements.
+- **[AI.md](AI.md)** — AI tools used and how they contributed to the project.
 
-## 8. Design Principles
+---
 
-- **Correctness:** Follow the assignment's metric definitions and API contract.
-- **Data quality:** Validate inputs and handle invalid records explicitly.
-- **Traceability:** Preserve rejected records for review.
-- **Reproducibility:** Provide clear setup instructions and offline tests.
+**Quick start:** Run `python run.py`, open the application at `http://127.0.0.1:8000/`, and execute `python -m pytest -q` to verify the service.
