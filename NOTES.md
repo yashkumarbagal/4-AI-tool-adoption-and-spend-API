@@ -1,5 +1,3 @@
-# 📝 Project Notes
-
 ## 🎯 Project Overview
 
 Built a **local-only FastAPI service** to analyse AI tool adoption, licence utilisation, and spending at Helix Labs using the five CSV files supplied with the assignment.
@@ -37,13 +35,8 @@ Users can select a date range, optionally enter an organisation ID, and retrieve
 
 ![AI Tool Adoption and Spend Web Interface](images/web-interface.png)
 
-### 2. Tool-Level Analytics
 
-The tool-details endpoint returns licensed users, active users, engagement percentage, spending, idle spend, and cost per active user.
-
-![Tool-Level Analytics Response](images/tool-details.png)
-
-### 3. Data Cleaning Output
+### 2. Data Cleaning Output
 
 The cleaning pipeline generates cleaned CSV files, rejected records, and a quality report.
 
@@ -56,21 +49,16 @@ The cleaning pipeline generates cleaned CSV files, rejected records, and a quali
 - Advanced dashboards and downloadable reports.
 - Machine learning and predictive analytics.
 
-These features were excluded to keep the implementation focused on the assignment requirements.
-
 ## ⚠️ Known Limitations
-
 - Results depend on the quality and completeness of the supplied CSV files.
 - Missing prices can limit spending analysis.
 - Current analytics use defined business rules rather than a trained ML model.
 - The service is designed for local evaluation rather than production-scale deployment.
--  Duplicate rows removed during cleaning are not necessarily counted as rejected records.
+- Duplicate rows removed during cleaning are not necessarily counted as rejected records.
 
 ## 🔮 Future Scope
-
 - 🧪 **Improved testing:** Add tests for revoked and re-granted licence periods and replacement CSV files.
 - 💰 **Accurate spending:** Verify spending calculations and currency rounding.
-- 📊 **Interactive dashboards:** Visualise adoption and spending trends.
 - 🤖 **Usage forecasting:** Predict future AI-tool usage using historical activity data.
 - 🎯 **Licence optimisation:** Identify underused licences and potential cost savings.
 - 🚨 **Automated alerts:** Detect idle licences and unusual spending.
@@ -78,7 +66,6 @@ These features were excluded to keep the implementation focused on the assignmen
 - ☁️ **Scalability:** Integrate a database and support cloud deployment.
 
 ## ✅ Next Steps
-
 - Strengthen automated test coverage.
 - Reconcile data-cleaning counts and rejected records.
 - Improve reporting and visualisation.
